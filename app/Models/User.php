@@ -20,6 +20,7 @@ class User extends Authenticatable
         'phone',
         'github_username',
         'linkedin_url',
+        'avatar',
     ];
 
     protected $hidden = [

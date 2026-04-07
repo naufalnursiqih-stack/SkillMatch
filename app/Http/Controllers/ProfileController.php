@@ -6,18 +6,24 @@ use App\Models\User;
 use App\Models\Portfolio;
 use App\Models\Experience;
 use App\Models\Interest;
+use App\Models\Skill; // Pastikan ini di-import
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
     public function edit()
     {
-        $user = Auth::user()->load(['portfolios', 'experiences', 'interests', 'badges']);
+        $user = Auth::user()->load(['portfolios', 'experiences', 'interests', 'badges', 'skills']);
         $interests = Interest::all();
 
-        return view('profile.edit', compact('user', 'interests'));
+        // TAMBAHAN: Mengambil semua data skill untuk pilihan di view
+        $allSkills = Skill::all();
+
+        // TAMBAHAN: Menyertakan allSkills ke dalam compact
+        return view('profile.edit', compact('user', 'interests', 'allSkills'));
     }
 
     public function update(Request $request)
@@ -32,9 +38,21 @@ class ProfileController extends Controller
             'phone' => 'nullable|string',
             'github_username' => 'nullable|string',
             'linkedin_url' => 'nullable|url',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        $user->update($request->all());
+        $data = $request->except('avatar');
+
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $data['avatar'] = $path;
+        }
+
+        $user->update($data);
 
         return back()->with('success', 'Profil berhasil diupdate!');
     }
@@ -43,6 +61,7 @@ class ProfileController extends Controller
     {
         $request->validate(['skills' => 'required|array']);
 
+        // Sekarang sinkronisasi akan menggunakan ID dari checkbox yang sudah diperbaiki
         Auth::user()->skills()->sync($request->skills);
 
         return back()->with('success', 'Skill berhasil diupdate!');
@@ -73,9 +92,9 @@ class ProfileController extends Controller
         return back()->with('success', 'Password berhasil diubah!');
     }
 
-    public function show($userId) // Sesuaikan dengan {userId} di route
+    public function show($userId)
     {
-        $user = \App\Models\User::with([
+        $user = User::with([
             'skills',
             'interests',
             'portfolios',
@@ -88,7 +107,6 @@ class ProfileController extends Controller
         return view('profile.show', compact('user'));
     }
 
-    // Portfolio methods
     public function storePortfolio(Request $request)
     {
         $request->validate([
@@ -110,7 +128,6 @@ class ProfileController extends Controller
         return back()->with('success', 'Portfolio berhasil dihapus!');
     }
 
-    // Experience methods
     public function storeExperience(Request $request)
     {
         $request->validate([

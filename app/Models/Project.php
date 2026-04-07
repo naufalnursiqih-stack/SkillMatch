@@ -66,6 +66,24 @@ class Project extends Model
     }
 
     /**
+     * Relasi: Project memiliki banyak tugas (Tasks)
+     * Ditambahkan untuk mendukung fitur Workspace
+     */
+    public function tasks()
+    {
+        return $this->hasMany(Task::class);
+    }
+
+    /**
+     * Relasi: Project memiliki banyak pesan chat
+     * Ditambahkan untuk mendukung fitur Workspace
+     */
+    public function chats()
+    {
+        return $this->hasMany(Chat::class);
+    }
+
+    /**
      * Get accepted members only
      */
     public function acceptedMembers()

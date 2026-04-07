@@ -278,6 +278,22 @@ class ProjectController extends Controller
             return redirect()->route('projects.index')->with('error', 'Anda tidak memiliki akses ke workspace ini.');
         }
 
-        return view('project.workspace', compact('project'));
+        return view('projects.workspace', compact('project'));
+    }
+
+    public function removeMember($projectId, $memberId)
+    {
+        // Cari proyeknya
+        $project = Project::findOrFail($projectId);
+
+        // Pastikan hanya Owner yang bisa menghapus anggota
+        if (auth()->id() !== $project->owner_id) {
+            return redirect()->back()->with('error', 'Anda tidak memiliki akses untuk melakukan ini.');
+        }
+
+        // Hapus anggota dari table pivot (asumsi nama relasi di model adalah members)
+        $project->members()->detach($memberId);
+
+        return redirect()->back()->with('success', 'Anggota berhasil dihapus dari tim.');
     }
 }

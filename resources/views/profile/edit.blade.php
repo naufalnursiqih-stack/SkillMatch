@@ -3,246 +3,279 @@
 @section('title', 'Edit Profil')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold mb-8">Edit Profil</h1>
-    
-    <!-- Tabs -->
-    <div class="mb-6 border-b">
-        <nav class="-mb-px flex space-x-8">
-            <button onclick="showTab('profil')" id="tab-profil" class="tab-button border-b-2 border-blue-500 py-4 px-1 font-medium text-blue-600">
-                Profil Dasar
-            </button>
-            <button onclick="showTab('skills')" id="tab-skills" class="tab-button border-b-2 border-transparent py-4 px-1 font-medium text-gray-500 hover:text-gray-700">
-                Skills
-            </button>
-            <button onclick="showTab('interests')" id="tab-interests" class="tab-button border-b-2 border-transparent py-4 px-1 font-medium text-gray-500 hover:text-gray-700">
-                Minat
-            </button>
-            <button onclick="showTab('portfolio')" id="tab-portfolio" class="tab-button border-b-2 border-transparent py-4 px-1 font-medium text-gray-500 hover:text-gray-700">
-                Portfolio
-            </button>
-            <button onclick="showTab('experience')" id="tab-experience" class="tab-button border-b-2 border-transparent py-4 px-1 font-medium text-gray-500 hover:text-gray-700">
-                Pengalaman
-            </button>
-            <button onclick="showTab('badges')" id="tab-badges" class="tab-button border-b-2 border-transparent py-4 px-1 font-medium text-gray-500 hover:text-gray-700">
-                Badges
-            </button>
-        </nav>
-    </div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-    <!-- Tab: Profil Dasar -->
-    <div id="content-profil" class="tab-content">
-        <div class="bg-white p-6 rounded-lg shadow">
-            <form action="{{ route('profile.update') }}" method="POST">
-                @csrf
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block mb-2">Nama</label>
-                        <input type="text" name="name" value="{{ $user->name }}" class="w-full border rounded px-3 py-2" required>
-                    </div>
-                    <div>
-                        <label class="block mb-2">NIM</label>
-                        <input type="text" name="nim" value="{{ $user->nim }}" class="w-full border rounded px-3 py-2" required>
-                    </div>
-                    <div>
-                        <label class="block mb-2">Prodi</label>
-                        <input type="text" name="prodi" value="{{ $user->prodi }}" class="w-full border rounded px-3 py-2" required>
-                    </div>
-                    <div>
-                        <label class="block mb-2">Phone</label>
-                        <input type="text" name="phone" value="{{ $user->phone }}" class="w-full border rounded px-3 py-2">
-                    </div>
-                    <div>
-                        <label class="block mb-2">GitHub Username</label>
-                        <input type="text" name="github_username" value="{{ $user->github_username }}" class="w-full border rounded px-3 py-2">
-                    </div>
-                    <div>
-                        <label class="block mb-2">LinkedIn URL</label>
-                        <input type="url" name="linkedin_url" value="{{ $user->linkedin_url }}" class="w-full border rounded px-3 py-2">
-                    </div>
-                    <div class="col-span-2">
-                        <label class="block mb-2">Bio</label>
-                        <textarea name="bio" rows="3" class="w-full border rounded px-3 py-2">{{ $user->bio }}</textarea>
-                    </div>
-                </div>
-                <button type="submit" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded">Simpan</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Tab: Skills -->
-    <div id="content-skills" class="tab-content hidden">
-        <div class="bg-white p-6 rounded-lg shadow">
-            <form action="{{ route('profile.skills') }}" method="POST">
-                @csrf
-                <div class="grid grid-cols-3 gap-4">
-                    @foreach(\App\Models\Skill::all()->groupBy('category') as $category => $skills)
-                    <div>
-                        <h3 class="font-bold mb-2">{{ $category }}</h3>
-                        @foreach($skills as $skill)
-                        <label class="flex items-center mb-2">
-                            <input type="checkbox" name="skills[]" value="{{ $skill->id }}" 
-                                {{ $user->skills->contains($skill->id) ? 'checked' : '' }} class="mr-2">
-                            {{ $skill->name }}
-                        </label>
-                        @endforeach
-                    </div>
-                    @endforeach
-                </div>
-                <button type="submit" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded">Simpan Skills</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Tab: Interests -->
-    <div id="content-interests" class="tab-content hidden">
-        <div class="bg-white p-6 rounded-lg shadow">
-            <form action="{{ route('interests.update') }}" method="POST">
-                @csrf
-                <div class="grid grid-cols-2 gap-4">
-                    @foreach($interests as $interest)
-                    <label class="flex items-center">
-                        <input type="checkbox" name="interests[]" value="{{ $interest->id }}" 
-                            {{ $user->interests->contains($interest->id) ? 'checked' : '' }} class="mr-2">
-                        <span>{{ $interest->name }}</span>
-                    </label>
-                    @endforeach
-                </div>
-                <button type="submit" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded">Simpan Minat</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Tab: Portfolio -->
-    <div id="content-portfolio" class="tab-content hidden">
-        <div class="bg-white p-6 rounded-lg shadow">
-            <button onclick="toggleForm('portfolio')" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">+ Tambah Portfolio</button>
+<div class="bg-slate-50 dark:bg-slate-950 min-h-screen py-10 transition-colors duration-300">
+    <div class="container mx-auto px-4 max-w-6xl">
+        
+        <div class="flex flex-col md:flex-row gap-8">
             
-            <div id="portfolio-form" class="hidden mb-6 p-4 border rounded">
-                <h3 class="font-bold mb-4">Portfolio Baru</h3>
-                <form action="{{ route('portfolio.store') }}" method="POST">
-                    @csrf
-                    <div class="space-y-3">
-                        <input type="text" name="title" placeholder="Judul Project" class="w-full border rounded px-3 py-2" required>
-                        <textarea name="description" placeholder="Deskripsi" rows="3" class="w-full border rounded px-3 py-2" required></textarea>
-                        <input type="url" name="url" placeholder="Live Demo URL" class="w-full border rounded px-3 py-2">
-                        <input type="url" name="github_url" placeholder="GitHub URL" class="w-full border rounded px-3 py-2">
-                        <input type="text" name="technologies[]" placeholder="Technologies (pisahkan dengan koma)" class="w-full border rounded px-3 py-2">
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="date" name="start_date" class="border rounded px-3 py-2">
-                            <input type="date" name="end_date" class="border rounded px-3 py-2">
+            <div class="w-full md:w-1/3 lg:w-1/4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden sticky top-6">
+                    <div class="p-8 text-center border-b border-slate-100 dark:border-slate-800">
+                        <div class="relative inline-block group mb-4">
+                            <div class="w-28 h-28 rounded-full overflow-hidden shadow-lg border-4 border-slate-50 dark:border-slate-800">
+                                @if($user->avatar)
+                                    <img id="sidebar-preview" src="{{ asset('storage/' . $user->avatar) }}" class="w-full h-full object-cover">
+                                @else
+                                    <div id="sidebar-placeholder" class="w-full h-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white text-4xl font-bold">
+                                        {{ substr($user->name, 0, 1) }}
+                                    </div>
+                                    <img id="sidebar-preview" src="" class="w-full h-full object-cover hidden">
+                                @endif
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 bg-green-500 w-6 h-6 rounded-full border-4 border-white dark:border-slate-900 shadow-sm"></div>
+                        </div>
+                        <h2 class="text-xl font-extrabold text-slate-800 dark:text-white tracking-tight">{{ $user->name }}</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 uppercase tracking-wider">{{ $user->prodi ?? 'Mahasiswa' }}</p>
+                    </div>
+
+                    <nav class="p-4">
+                        <ul class="space-y-2">
+                            @php 
+                                $tabs = [
+                                    ['id' => 'profil', 'icon' => 'fa-user-circle', 'label' => 'Biodata Diri'],
+                                    ['id' => 'skills', 'icon' => 'fa-tools', 'label' => 'Keahlian / Skills'],
+                                    ['id' => 'portfolio', 'icon' => 'fa-briefcase', 'label' => 'Portofolio'],
+                                    ['id' => 'experience', 'icon' => 'fa-history', 'label' => 'Pengalaman'],
+                                    ['id' => 'interests', 'icon' => 'fa-heart', 'label' => 'Minat & Hobby'],
+                                ];
+                            @endphp
+                            @foreach($tabs as $tab)
+                                <li>
+                                    <button onclick="showTab('{{ $tab['id'] }}')" id="tab-{{ $tab['id'] }}" 
+                                        class="tab-button w-full flex items-center justify-between px-4 py-3 rounded-2xl font-bold transition-all duration-200 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 group">
+                                        <div class="flex items-center gap-3">
+                                            <i class="fas {{ $tab['icon'] }} text-lg opacity-70 group-hover:text-blue-600 dark:group-hover:text-blue-500"></i>
+                                            <span class="text-sm">{{ $tab['label'] }}</span>
+                                        </div>
+                                        <i class="fas fa-chevron-right text-[10px] opacity-0 group-hover:opacity-100 transition-all"></i>
+                                    </button>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="w-full md:w-2/3 lg:w-3/4">
+                
+                <div id="content-profil" class="tab-content animate-fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div class="p-8 border-b border-slate-100 dark:border-slate-800">
+                            <h3 class="text-2xl font-black text-slate-800 dark:text-white">Biodata Diri</h3>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Informasi utama profil profesional Anda.</p>
+                        </div>
+                        
+                        <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="p-8 space-y-8">
+                            @csrf
+                            
+                            <div class="flex items-center gap-6 p-6 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-100 dark:border-slate-800">
+                                <div class="relative w-20 h-20">
+                                    <img id="preview-photo" src="{{ $user->avatar ? asset('storage/' . $user->avatar) : 'https://ui-avatars.com/api/?name='.urlencode($user->name).'&background=E0E7FF&color=4338CA' }}" 
+                                         class="w-20 h-20 rounded-full object-cover shadow-sm border-2 border-white dark:border-slate-700">
+                                    <label for="avatar" class="absolute -bottom-1 -right-1 bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-700 shadow-lg border border-white dark:border-slate-800">
+                                        <i class="fas fa-camera text-[10px]"></i>
+                                        <input type="file" name="avatar" id="avatar" class="hidden" onchange="previewImage(event)">
+                                    </label>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-800 dark:text-white">Ubah Foto Profil</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Maksimum 2MB (JPG atau PNG).</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="group-input relative border border-slate-200 dark:border-slate-800 rounded-2xl p-3 focus-within:border-blue-500 transition-all bg-white dark:bg-slate-900">
+                                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Nama Lengkap*</label>
+                                    <input type="text" name="name" value="{{ $user->name }}" class="w-full bg-transparent border-0 p-0 text-slate-800 dark:text-white font-bold focus:ring-0 sm:text-sm" required>
+                                </div>
+
+                                <div class="group-input relative border border-slate-200 dark:border-slate-800 rounded-2xl p-3 focus-within:border-blue-500 transition-all bg-white dark:bg-slate-900">
+                                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">NIM*</label>
+                                    <input type="text" name="nim" value="{{ $user->nim }}" class="w-full bg-transparent border-0 p-0 text-slate-800 dark:text-white font-bold focus:ring-0 sm:text-sm" required>
+                                </div>
+
+                                <div class="group-input relative border border-slate-200 dark:border-slate-800 rounded-2xl p-3 focus-within:border-blue-500 transition-all bg-white dark:bg-slate-900">
+                                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Program Studi*</label>
+                                    <input type="text" name="prodi" value="{{ $user->prodi }}" class="w-full bg-transparent border-0 p-0 text-slate-800 dark:text-white font-bold focus:ring-0 sm:text-sm" required>
+                                </div>
+
+                                <div class="group-input relative border border-slate-200 dark:border-slate-800 rounded-2xl p-3 focus-within:border-blue-500 transition-all bg-white dark:bg-slate-900">
+                                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Nomor Telepon</label>
+                                    <input type="text" name="phone" value="{{ $user->phone }}" class="w-full bg-transparent border-0 p-0 text-slate-800 dark:text-white font-bold focus:ring-0 sm:text-sm">
+                                </div>
+
+                                <div class="group-input relative border border-slate-200 dark:border-slate-800 rounded-2xl p-3 focus-within:border-blue-500 transition-all bg-white dark:bg-slate-900">
+                                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Github Username</label>
+                                    <input type="text" name="github_username" value="{{ $user->github_username }}" placeholder="username" class="w-full bg-transparent border-0 p-0 text-slate-800 dark:text-white font-bold focus:ring-0 sm:text-sm">
+                                </div>
+
+                                <div class="group-input relative border border-slate-200 dark:border-slate-800 rounded-2xl p-3 focus-within:border-blue-500 transition-all bg-white dark:bg-slate-900">
+                                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Linkedin URL</label>
+                                    <input type="url" name="linkedin_url" value="{{ $user->linkedin_url }}" placeholder="https://linkedin.com/in/..." class="w-full bg-transparent border-0 p-0 text-slate-800 dark:text-white font-bold focus:ring-0 sm:text-sm">
+                                </div>
+
+                                <div class="md:col-span-2 group-input relative border border-slate-200 dark:border-slate-800 rounded-2xl p-3 focus-within:border-blue-500 transition-all bg-white dark:bg-slate-900">
+                                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Bio Ringkas</label>
+                                    <textarea name="bio" rows="3" class="w-full bg-transparent border-0 p-0 text-slate-800 dark:text-white font-medium focus:ring-0 sm:text-sm">{{ $user->bio }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end pt-4">
+                                <button type="submit" class="bg-blue-600 hover:bg-slate-900 dark:hover:bg-black text-white font-bold px-12 py-4 rounded-2xl transition-all shadow-lg flex items-center gap-3">
+                                    <span>Simpan Perubahan</span>
+                                    <i class="fas fa-check text-xs"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="content-skills" class="tab-content hidden animate-fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div class="p-8 border-b border-slate-100 dark:border-slate-800">
+                            <h3 class="text-2xl font-black text-slate-800 dark:text-white">Keahlian & Skills</h3>
+                        </div>
+                        <form action="{{ route('profile.skills') }}" method="POST" class="p-8">
+                            @csrf
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                {{-- PERBAIKAN: Menggunakan data dinamis $allSkills dan value ID --}}
+                                @foreach($allSkills as $skill)
+                                <label class="cursor-pointer">
+                                    <input type="checkbox" name="skills[]" value="{{ $skill->id }}" class="hidden peer" 
+                                        {{ $user->skills->contains($skill->id) ? 'checked' : '' }}>
+                                    <div class="p-4 border border-slate-200 dark:border-slate-800 rounded-2xl text-center font-bold text-slate-600 dark:text-slate-400 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30 peer-checked:border-blue-600 dark:peer-checked:border-blue-500 peer-checked:text-blue-600 dark:peer-checked:text-blue-400 transition-all">
+                                        {{ $skill->name }}
+                                    </div>
+                                </label>
+                                @endforeach
+                            </div>
+                            <button type="submit" class="mt-8 w-full bg-slate-900 dark:bg-blue-600 text-white font-bold py-4 rounded-2xl hover:bg-blue-800 transition-all">Update Skills</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="content-portfolio" class="tab-content hidden animate-fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-black text-slate-800 dark:text-white">Portofolio</h3>
+                            <button class="bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl">+ Tambah Project</button>
+                        </div>
+                        <div class="grid grid-cols-1 gap-4">
+                            @forelse($user->portfolios as $portfolio)
+                                <div class="p-6 border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 rounded-2xl flex justify-between items-center">
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 dark:text-white">{{ $portfolio->title }}</h4>
+                                        <p class="text-sm text-slate-500 dark:text-slate-400">{{ Str::limit($portfolio->description, 50) }}</p>
+                                    </div>
+                                    <form action="{{ route('portfolio.destroy', $portfolio->id) }}" method="POST">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            @empty
+                                <p class="text-center text-slate-400 py-10">Belum ada portofolio.</p>
+                            @endforelse
                         </div>
                     </div>
-                    <button type="submit" class="mt-3 bg-blue-600 text-white px-4 py-2 rounded">Simpan</button>
-                </form>
-            </div>
-
-            <div class="space-y-4">
-                @forelse($user->portfolios as $portfolio)
-                <div class="border rounded p-4">
-                    <h4 class="font-bold">{{ $portfolio->title }}</h4>
-                    <p class="text-sm text-gray-600">{{ $portfolio->description }}</p>
-                    @if($portfolio->url)
-                    <a href="{{ $portfolio->url }}" target="_blank" class="text-blue-600 text-sm">Live Demo</a>
-                    @endif
-                    @if($portfolio->github_url)
-                    <a href="{{ $portfolio->github_url }}" target="_blank" class="text-blue-600 text-sm ml-4">GitHub</a>
-                    @endif
-                    <form action="{{ route('portfolio.destroy', $portfolio->id) }}" method="POST" class="inline">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="text-red-600 text-sm ml-4">Hapus</button>
-                    </form>
                 </div>
-                @empty
-                <p class="text-gray-500">Belum ada portfolio</p>
-                @endforelse
-            </div>
-        </div>
-    </div>
 
-    <!-- Tab: Experience -->
-    <div id="content-experience" class="tab-content hidden">
-        <div class="bg-white p-6 rounded-lg shadow">
-            <button onclick="toggleForm('experience')" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">+ Tambah Pengalaman</button>
-            
-            <div id="experience-form" class="hidden mb-6 p-4 border rounded">
-                <h3 class="font-bold mb-4">Pengalaman Baru</h3>
-                <form action="{{ route('experience.store') }}" method="POST">
-                    @csrf
-                    <div class="space-y-3">
-                        <input type="text" name="position" placeholder="Posisi/Role" class="w-full border rounded px-3 py-2" required>
-                        <input type="text" name="company_or_project" placeholder="Perusahaan/Project" class="w-full border rounded px-3 py-2" required>
-                        <textarea name="description" placeholder="Deskripsi pekerjaan" rows="3" class="w-full border rounded px-3 py-2" required></textarea>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="date" name="start_date" class="border rounded px-3 py-2" required>
-                            <input type="date" name="end_date" class="border rounded px-3 py-2">
-                        </div>
-                        <label class="flex items-center">
-                            <input type="checkbox" name="is_current" value="1" class="mr-2">
-                            Masih berlangsung
-                        </label>
+                <div id="content-experience" class="tab-content hidden animate-fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-8">
+                        <h3 class="text-2xl font-black text-slate-800 dark:text-white mb-6">Pengalaman Pengorganisasian / Kerja</h3>
+                        <form action="{{ route('experience.store') }}" method="POST" class="space-y-4">
+                            @csrf
+                            <input type="text" name="position" placeholder="Posisi (Contoh: Web Developer)" class="w-full bg-transparent border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm dark:text-white" required>
+                            <input type="text" name="company_or_project" placeholder="Instansi / Nama Project" class="w-full bg-transparent border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm dark:text-white" required>
+                            <textarea name="description" placeholder="Deskripsi singkat tugas Anda" class="w-full bg-transparent border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-sm dark:text-white" rows="2"></textarea>
+                            <button type="submit" class="bg-slate-800 dark:bg-blue-600 text-white font-bold px-6 py-3 rounded-xl w-full">Simpan Pengalaman</button>
+                        </form>
                     </div>
-                    <button type="submit" class="mt-3 bg-blue-600 text-white px-4 py-2 rounded">Simpan</button>
-                </form>
-            </div>
-
-            <div class="space-y-4">
-                @forelse($user->experiences as $exp)
-                <div class="border rounded p-4">
-                    <h4 class="font-bold">{{ $exp->position }}</h4>
-                    <p class="text-sm text-gray-600">{{ $exp->company_or_project }}</p>
-                    <p class="text-xs text-gray-500">{{ $exp->start_date->format('M Y') }} - {{ $exp->is_current ? 'Sekarang' : $exp->end_date->format('M Y') }}</p>
-                    <p class="text-sm mt-2">{{ $exp->description }}</p>
-                    <form action="{{ route('experience.destroy', $exp->id) }}" method="POST" class="inline">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="text-red-600 text-sm mt-2">Hapus</button>
-                    </form>
                 </div>
-                @empty
-                <p class="text-gray-500">Belum ada pengalaman</p>
-                @endforelse
-            </div>
-        </div>
-    </div>
 
-    <!-- Tab: Badges -->
-    <div id="content-badges" class="tab-content hidden">
-        <div class="bg-white p-6 rounded-lg shadow">
-            <div class="grid grid-cols-3 gap-4">
-                @forelse($user->badges as $badge)
-                <div class="border rounded p-4 text-center">
-                    <i class="fas {{ $badge->icon }} text-4xl text-yellow-500 mb-2"></i>
-                    <h4 class="font-bold">{{ $badge->name }}</h4>
-                    <p class="text-sm text-gray-600">{{ $badge->description }}</p>
-                    <p class="text-xs text-gray-500 mt-2">{{ $badge->pivot->awarded_at->format('d M Y') }}</p>
+                <div id="content-interests" class="tab-content hidden animate-fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-8">
+                        <h3 class="text-2xl font-black text-slate-800 dark:text-white mb-6">Minat & Hobby</h3>
+                        <form action="{{ route('interests.update') }}" method="POST">
+                            @csrf
+                            <div class="flex flex-wrap gap-3">
+                                @foreach($interests as $interest)
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" name="interests[]" value="{{ $interest->id }}" class="hidden peer" {{ $user->interests->contains($interest->id) ? 'checked' : '' }}>
+                                        <div class="px-6 py-2 border border-slate-200 dark:border-slate-800 rounded-full text-sm font-bold text-slate-500 dark:text-slate-400 peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 transition-all">
+                                            {{ $interest->name }}
+                                        </div>
+                                    </label>
+                                @endforeach
+                            </div>
+                            <button type="submit" class="mt-8 bg-blue-600 text-white font-bold px-8 py-3 rounded-xl">Simpan Minat</button>
+                        </form>
+                    </div>
                 </div>
-                @empty
-                <p class="text-gray-500 col-span-3">Belum ada badge</p>
-                @endforelse
+
             </div>
         </div>
     </div>
 </div>
 
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+    .tab-button.active {
+        background-color: #f1f5f9;
+        color: #1e40af;
+        box-shadow: inset 4px 0 0 -1px #1e40af;
+    }
+    
+    .dark .tab-button.active {
+        background-color: #1e293b;
+        color: #3b82f6;
+        box-shadow: inset 4px 0 0 -1px #3b82f6;
+    }
+    .tab-button.active i { color: #1e40af; opacity: 1; }
+    .dark .tab-button.active i { color: #3b82f6; }
+</style>
+
 <script>
 function showTab(tab) {
-    // Hide all
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    document.querySelectorAll('.tab-button').forEach(el => {
-        el.classList.remove('border-blue-500', 'text-blue-600');
-        el.classList.add('border-transparent', 'text-gray-500');
-    });
+    document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
     
-    // Show selected
-    document.getElementById('content-' + tab).classList.remove('hidden');
-    const btn = document.getElementById('tab-' + tab);
-    btn.classList.add('border-blue-500', 'text-blue-600');
-    btn.classList.remove('border-transparent', 'text-gray-500');
+    const target = document.getElementById('content-' + tab);
+    if(target) target.classList.remove('hidden');
+    
+    const activeBtn = document.getElementById('tab-' + tab);
+    if(activeBtn) activeBtn.classList.add('active');
 }
 
-function toggleForm(type) {
-    const form = document.getElementById(type + '-form');
-    form.classList.toggle('hidden');
+function previewImage(event) {
+    const reader = new FileReader();
+    reader.onload = function(){
+        const output = document.getElementById('preview-photo');
+        output.src = reader.result;
+
+        const sidebarOutput = document.getElementById('sidebar-preview');
+        const sidebarPlaceholder = document.getElementById('sidebar-placeholder');
+        
+        if(sidebarOutput) {
+            sidebarOutput.src = reader.result;
+            sidebarOutput.classList.remove('hidden');
+        }
+        if(sidebarPlaceholder) {
+            sidebarPlaceholder.classList.add('hidden');
+        }
+    };
+    reader.readAsDataURL(event.target.files[0]);
 }
+
+document.addEventListener('DOMContentLoaded', () => showTab('profil'));
 </script>
 @endsection

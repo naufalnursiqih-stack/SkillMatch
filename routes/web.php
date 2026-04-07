@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [MatchingController::class, 'dashboard'])->name('dashboard');
+    Route::post('/projects/{projectId}/kick/{memberId}', [ProjectController::class, 'kickMember'])->name('projects.kick');
 
     // ============================================
     // PROFILE ROUTES (UPDATED)
@@ -113,6 +114,8 @@ Route::middleware('auth')->group(function () {
         // Join Project (with contribution form)
         Route::post('/{id}/join', [ProjectController::class, 'join'])->name('join');
 
+        Route::post('/{id}/leave', [ProjectController::class, 'leave'])->name('leave');
+
         // Project Workspace (NEW)
         Route::get('/{id}/workspace', [ProjectController::class, 'workspace'])->name('workspace');
 
@@ -125,6 +128,7 @@ Route::middleware('auth')->group(function () {
         // Member Management (Owner Only)
         Route::post('/{projectId}/accept/{memberId}', [ProjectController::class, 'acceptMember'])->name('accept');
         Route::post('/{projectId}/reject/{memberId}', [ProjectController::class, 'rejectMember'])->name('reject');
+        Route::delete('/{projectId}/remove/{memberId}', [ProjectController::class, 'removeMember'])->name('removeMember');
     });
 
     // ============================================
@@ -149,6 +153,7 @@ Route::middleware('auth')->group(function () {
         // Chat Pribadi (Personal)
         Route::get('/user/{userId}', [ChatController::class, 'personalIndex'])->name('personal');
         Route::post('/user/{userId}/send', [ChatController::class, 'personalSend'])->name('personal.send');
+        Route::post('/{id}/delete', [ChatController::class, 'destroy'])->name('delete');
     });
     // ============================================
     // NOTIFICATION ROUTES (NEW)
@@ -164,6 +169,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
         Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::delete('/notifications/clear-all', [NotificationController::class, 'clearAll'])->name('notifications.clearAll');
+        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
     });
 
     // ============================================

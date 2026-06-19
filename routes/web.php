@@ -161,17 +161,10 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
-        Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
+        Route::get('/{id}/read', [NotificationController::class, 'maskAsRead'])->name('read');
         Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('readAll');
-    });
-
-    Route::middleware(['auth'])->group(function () {
-        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-        Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
-        Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
-        Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.readAll');
-        Route::delete('/notifications/clear-all', [NotificationController::class, 'clearAll'])->name('notifications.clearAll');
-        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+        Route::delete('/clear-all', [NotificationController::class, 'clearAll'])->name('clearAll');
+        Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('destroy');
     });
 
     // ============================================
